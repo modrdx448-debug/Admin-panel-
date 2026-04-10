@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ADMIN PANEL</title>
+
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-database-compat.js"></script>
+
+<!-- Particles -->
+<script src="https://cdn.jsdelivr.net/npm/particles.js"></script>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #0a0a0a;
+    color: white;
+}
+
+#particles-js {
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+}
+
+.header {
+    text-align: center;
+    padding: 20px;
+    font-size: 28px;
+    color: #00f7ff;
+}
+.container {
+    padding: 20px;
+}
+input {
+    width: 100%;
+    padding: 10px;
+    margin: 5px 0;
+    border-radius: 10px;
+    border: none;
+}
+button {
+    padding: 10px;
+    margin-top: 10px;
+    width: 100%;
+    background: #00f7ff;
+    border: none;
+    border-radius: 10px;
+}
+.card {
+    background: rgba(17,17,17,0.9);
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div id="particles-js"></div>
+
+<div class="header">⚡ ADMIN PANEL ⚡</div>
+
+<div class="container">
+
+<input id="name" placeholder="App Name">
+<input id="icon" placeholder="Icon URL (optional)">
+<input id="link" placeholder="Download Link">
+
+<button onclick="addApp()">➕ ADD APP</button>
+
+<div id="list"></div>
+
+</div>
+
+<script>
+const firebaseConfig = {
+  apiKey: "AIzaSyB_LaFUz-1QB_k4mEiODndjqdcYDbPFr2M",
+  databaseURL: "https://config-v9-default-rtdb.firebaseio.com",
+  projectId: "config-v9"
+};
+
+firebase.initializeApp(firebaseConfig);
+const db = firebase.database();
+
+const defaultIcon = "https://i.supaimg.com/f2a4d4f5-ef7d-486f-90b4-28f0f3285467/fab0396d-13ef-4427-b9fa-ea0ae05f80d2.png";
+
+function addApp(){
+    let name = document.getElementById("name").value;
+    let icon = document.getElementById("icon").value;
+    let link = document.getElementById("link").value;
+
+    if(!name || !link){
+        alert("Fill required ❌");
+        return;
+    }
+
+    let finalIcon = icon ? icon : defaultIcon;
+
+    db.ref("apps").push({name, icon: finalIcon, link});
+
+    alert("Added ✅");
+}
+
+function load(){
+    db.ref("apps").on("value",snap=>{
+        let data = snap.val();
+        let html = "";
+        for(let id in data){
+            html += `
+            <div class="card">
+                ${data[id].name}
+                <button onclick="del('${id}')">Delete</button>
+            </div>`;
+        }
+        document.getElementById("list").innerHTML = html;
+    });
+}
+
+function del(id){
+    db.ref("apps/"+id).remove();
+}
+
+load();
+
+// 🔥 Particle Config
+particlesJS("particles-js", {
+  particles: {
+    number: { value: 60 },
+    color: { value: "#00f7ff" },
+    shape: { type: "circle" },
+    opacity: { value: 0.5 },
+    size: { value: 3 },
+    move: { speed: 2 }
+  }
+});
+</script>
+
+</body>
+</html>
